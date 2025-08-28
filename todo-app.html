@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21-Day Cycle Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .cycle-info {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 0;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .day-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .day-btn {
+            padding: 12px 6px;
+            border: 2px solid #e1e5e9;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .day-btn:hover {
+            border-color: #4facfe;
+            transform: translateY(-2px);
+        }
+
+        .day-btn.active {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+            box-shadow: 0 8px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .day-btn.revision {
+            background: #ffc107;
+            border-color: #ffc107;
+            color: #333;
+        }
+
+        .day-btn.revision.active {
+            background: #e0a800;
+            border-color: #e0a800;
+            color: white;
+        }
+
+        .day-btn.has-tasks::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background: #28a745;
+            border-radius: 50%;
+        }
+
+        .progress-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .task-section {
+            padding: 30px;
+        }
+
+        .current-day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .current-day-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .day-type-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .learning-day {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .revision-day {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .task-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .task-input:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .add-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .add-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .add-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .todo-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            margin-bottom: 12px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #4facfe;
+            transition: all 0.3s;
+        }
+
+        .todo-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+            border-left-color: #28a745;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+        }
+
+        .todo-checkbox {
+            margin-right: 15px;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #4facfe;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 1rem;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .complete-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .complete-btn:hover {
+            background: #218838;
+            transform: scale(1.1);
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .stats-footer {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 25px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4facfe;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: #4facfe;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .input-container {
+                flex-direction: column;
+            }
+            
+            .stats-footer {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .day-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 6px;
+            }
+            
+            .day-btn {
+                padding: 8px 4px;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-footer {
+                grid-template-columns: 1fr;
+            }
+            
+            .current-day-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>📚 21-Day Learning Cycle</h1>
+            <p>Master your skills with structured learning and revision</p>
+            <div class="cycle-info">
+                <strong>🎯 Structure:</strong> 6 days focused learning + 1 revision day (Sunday)
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="progress-section">
+                    <h3>Cycle Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div id="progressText">Day 1 of 21 (5%)</div>
+                </div>
+
+                <h3 style="margin-bottom: 15px;">Select Day</h3>
+                <div class="day-grid" id="dayGrid"></div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="clearAllTasks()">Clear All</button>
+                    <button class="quick-btn" onclick="exportData()">Export</button>
+                    <button class="quick-btn" onclick="importData()">Import</button>
+                </div>
+            </div>
+
+            <div class="task-section">
+                <div class="current-day-header">
+                    <div>
+                        <div class="current-day-title" id="currentDayTitle">Select a day to start</div>
+                        <div id="dayTypeIndicator"></div>
+                    </div>
+                    <div class="day-type-badge" id="dayTypeBadge" style="display: none;"></div>
+                </div>
+
+                <div class="input-container">
+                    <input type="text" class="task-input" id="taskInput" 
+                           placeholder="Select a day first..." disabled maxlength="150">
+                    <button class="add-btn" id="addBtn" disabled onclick="addTask()">Add Task</button>
+                </div>
+
+                <div class="todo-list" id="todoList">
+                    <div class="empty-state">
+                        <div class="empty-icon">📅</div>
+                        <h3>Choose Your Day</h3>
+                        <p>Select a day from the calendar to start planning your tasks</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-footer">
+            <div class="stat-card">
+                <span class="stat-number" id="totalDays">0</span>
+                <div class="stat-label">Days Planned</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="totalTasks">0</span>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="completedTasks">0</span>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="completionRate">0%</span>
+                <div class="stat-label">Success Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDay = null;
+        let tasks = JSON.parse(localStorage.getItem('cycleTasks')) || {};
+        
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        
+        function initializeApp() {
+            createDayGrid();
+            updateStats();
+            loadFromStorage();
+        }
+        
+        function createDayGrid() {
+            const grid = document.getElementById('dayGrid');
+            grid.innerHTML = '';
+            
+            for (let week = 1; week <= 3; week++) {
+                for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+                    const dayNum = (week - 1) * 7 + dayIndex + 1;
+                    const dayName = days[dayIndex];
+                    const isRevision = dayName === 'Sun';
+                    
+                    const dayBtn = document.createElement('div');
+                    dayBtn.className = `day-btn ${isRevision ? 'revision' : ''}`;
+                    dayBtn.innerHTML = `<div><strong>${dayNum}</strong></div><div>${dayName}</div>`;
+                    dayBtn.onclick = () => selectDay(dayNum, dayName, isRevision);
+                    
+                    if (tasks[dayNum] && tasks[dayNum].length > 0) {
+                        dayBtn.classList.add('has-tasks');
+                    }
+                    
+                    grid.appendChild(dayBtn);
+                }
+            }
+        }
+        
+        function selectDay(dayNum, dayName, isRevision) {
+            currentDay = dayNum;
+            
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('currentDayTitle').textContent = `Day ${dayNum} - ${dayName}`;
+            
+            const badge = document.getElementById('dayTypeBadge');
+            badge.style.display = 'block';
+            badge.textContent = isRevision ? '📚 Revision Day' : '📖 Learning Day';
+            badge.className = `day-type-badge ${isRevision ? 'revision-day' : 'learning-day'}`;
+            
+            const input = document.getElementById('taskInput');
+            const addBtn = document.getElementById('addBtn');
+            input.disabled = false;
+            addBtn.disabled = false;
+            input.placeholder = isRevision ? 
+                'Add revision tasks (review notes, practice problems...)' : 
+                'Add learning tasks for today...';
+            
+            loadTasks();
+            updateProgress();
+        }
+        
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            
+            if (!text || !currentDay) return;
+            
+            if (!tasks[currentDay]) tasks[currentDay] = [];
+            
+            tasks[currentDay].push({
+                id: Date.now(),
+                text: text,
+                completed: false,
+                created: new Date().toISOString()
+            });
+            
+            input.value = '';
+            saveToStorage();
+            loadTasks();
+            updateStats();
+            createDayGrid();
+        }
+        
+        function loadTasks() {
+            const list = document.getElementById('todoList');
+            const dayTasks = tasks[currentDay] || [];
+            
+            if (dayTasks.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">✨</div>
+                        <h3>No tasks yet</h3>
+                        <p>Add your first task above to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = dayTasks.map(task => `
+                <div class="todo-item ${task.completed ? 'completed' : ''}">
+                    <input type="checkbox" class="todo-checkbox" 
+                           ${task.completed ? 'checked' : ''} 
+                           onchange="toggleTask(${task.id})">
+                    <span class="todo-text" ondblclick="editTask(${task.id})">${task.text}</span>
+                    <div class="todo-actions">
+                        <button class="action-btn complete-btn" onclick="toggleTask(${task.id})" title="${task.completed ? 'Mark as incomplete' : 'Mark as complete'}">
+                            ${task.completed ? '↶' : '✓'}
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteTask(${task.id})" title="Delete task">
+                            ✗
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function toggleTask(taskId) {
+            const task = tasks[currentDay].find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                saveToStorage();
+                loadTasks();
+                updateStats();
+            }
+        }
+        
+
+        
+        function deleteTask(taskId) {
+            if (confirm('Delete this task?')) {
+                tasks[currentDay] = tasks[currentDay].filter(t => t.id !== taskId);
+                if (tasks[currentDay].length === 0) delete tasks[currentDay];
+                saveToStorage();
+                loadTasks();
+                updateStats();
+                createDayGrid();
+            }
+        }
+        
+        function updateStats() {
+            const totalDays = Object.keys(tasks).length;
+            const allTasks = Object.values(tasks).flat();
+            const completed = allTasks.filter(t => t.completed).length;
+            const rate = allTasks.length > 0 ? Math.round((completed / allTasks.length) * 100) : 0;
+            
+            document.getElementById('totalDays').textContent = totalDays;
+            document.getElementById('totalTasks').textContent = allTasks.length;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('completionRate').textContent = rate + '%';
+        }
+        
+        function updateProgress() {
+            if (!currentDay) return;
+            
+            const progress = Math.round((currentDay / 21) * 100);
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Day ${currentDay} of 21 (${progress}%)`;
+        }
+        
+        function clearAllTasks() {
+            if (confirm('Clear all tasks? This cannot be undone.')) {
+                tasks = {};
+                currentDay = null;
+                saveToStorage();
+                location.reload();
+            }
+        }
+        
+        function exportData() {
+            const data = JSON.stringify(tasks, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '21-day-cycle-tasks.json';
+            a.click();
+        }
+        
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            tasks = JSON.parse(e.target.result);
+                            saveToStorage();
+                            location.reload();
+                        } catch (err) {
+                            alert('Invalid file format');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+        
+        function saveToStorage() {
+            localStorage.setItem('cycleTasks', JSON.stringify(tasks));
+        }
+        
+        function loadFromStorage() {
+            const saved = localStorage.getItem('cycleTasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+                createDayGrid();
+                updateStats();
+            }
+        }
+        
+        document.getElementById('taskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+        
+        initializeApp();
+    </script>
+</body>
+</html>
