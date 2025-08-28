@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .cycle-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .day-selector {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .day-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .day-btn {
+            padding: 12px 8px;
+            border: 2px solid #e1e5e9;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .day-btn:hover {
+            border-color: #4facfe;
+        }
+
+        .day-btn.active {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+        }
+
+        .day-btn.revision {
+            background: #ffc107;
+            border-color: #ffc107;
+            color: #333;
+        }
+
+        .day-btn.revision.active {
+            background: #e0a800;
+            border-color: #e0a800;
+            color: white;
+        }
+
+        .current-day {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .revision-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        .input-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        #todoInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #todoInput:focus {
+            border-color: #4facfe;
+        }
+
+        #addBtn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #addBtn:hover {
+            transform: translateY(-2px);
+        }
+
+        .todo-list {
+            padding: 20px 30px 30px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #4facfe;
+            transition: all 0.3s;
+        }
+
+        .todo-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+            border-left-color: #28a745;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+        }
+
+        .todo-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state img {
+            width: 100px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .input-container {
+                flex-direction: column;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 21-Day Cycle Planner</h1>
+            <p>Plan your 3-week learning cycle</p>
+            <div class="cycle-info">
+                <strong>📅 Cycle Structure:</strong> 6 days learning + 1 revision day (Sunday)
+            </div>
+        </div>
+
+        <div class="day-selector">
+            <div class="current-day" id="currentDay">Select a day to plan tasks</div>
+            <div class="revision-note" id="revisionNote" style="display: none;">
+                📚 <strong>Revision Day:</strong> Review and practice what you learned this week
+            </div>
+            <div class="day-grid" id="dayGrid"></div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-container">
+                <input type="text" id="todoInput" placeholder="Add a task for the selected day..." maxlength="100" disabled>
+                <button id="addBtn" disabled>Add Task</button>
+            </div>
+        </div>
+
+        <div class="todo-list" id="todoList">
+            <div class="empty-state">
+                <div style="font-size: 4rem; margin-bottom: 20px;">📅</div>
+                <h3>Select a day to view tasks</h3>
+                <p>Choose a day from the calendar above to start planning!</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <span id="cycleProgress">Cycle Progress: Day 1 of 21</span>
+            <span id="dayTasks">Today: 0 tasks</span>
+            <span id="completedTasks">Completed: 0</span>
+        </div>
+    </div>
+    <script>
+        let currentSelectedDay = null;
+        let tasks = {}; // Store tasks for each day
+        
+        // Initialize the day grid
+        function initializeDayGrid() {
+            const dayGrid = document.getElementById('dayGrid');
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            
+            for (let week = 1; week <= 3; week++) {
+                for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+                    const dayNumber = (week - 1) * 7 + dayIndex + 1;
+                    const dayName = days[dayIndex];
+                    const isRevisionDay = dayName === 'Sun';
+                    
+                    const dayBtn = document.createElement('div');
+                    dayBtn.className = `day-btn ${isRevisionDay ? 'revision' : ''}`;
+                    dayBtn.innerHTML = `<div><strong>Day ${dayNumber}</strong></div><div>${dayName}</div>`;
+                    dayBtn.dataset.day = dayNumber;
+                    dayBtn.dataset.dayName = dayName;
+                    dayBtn.dataset.isRevision = isRevisionDay;
+                    
+                    dayBtn.addEventListener('click', () => selectDay(dayNumber, dayName, isRevisionDay));
+                    dayGrid.appendChild(dayBtn);
+                }
+            }
+        }
+        
+        // Select a day
+        function selectDay(dayNumber, dayName, isRevisionDay) {
+            // Remove active class from all days
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to selected day
+            event.target.classList.add('active');
+            
+            currentSelectedDay = dayNumber;
+            
+            // Update current day display
+            const currentDayEl = document.getElementById('currentDay');
+            currentDayEl.textContent = `Day ${dayNumber} - ${dayName} ${isRevisionDay ? '(Revision Day)' : ''}`;
+            
+            // Show/hide revision note
+            const revisionNote = document.getElementById('revisionNote');
+            revisionNote.style.display = isRevisionDay ? 'block' : 'none';
+            
+            // Enable input
+            const todoInput = document.getElementById('todoInput');
+            const addBtn = document.getElementById('addBtn');
+            todoInput.disabled = false;
+            addBtn.disabled = false;
+            todoInput.placeholder = isRevisionDay ? 
+                'Add revision tasks (review, practice, etc.)...' : 
+                `Add learning tasks for ${dayName}...`;
+            
+            // Load tasks for this day
+            loadTasksForDay(dayNumber);
+            updateStats();
+        }
+        
+        // Load tasks for selected day
+        function loadTasksForDay(dayNumber) {
+            const todoList = document.getElementById('todoList');
+            const dayTasks = tasks[dayNumber] || [];
+            
+            if (dayTasks.length === 0) {
+                todoList.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">✨</div>
+                        <h3>No tasks for this day</h3>
+                        <p>Add your first task above!</p>
+                    </div>
+                `;
+            } else {
+                todoList.innerHTML = dayTasks.map((task, index) => `
+                    <div class="todo-item ${task.completed ? 'completed' : ''}">
+                        <input type="checkbox" class="todo-checkbox" ${task.completed ? 'checked' : ''} 
+                               onchange="toggleTask(${dayNumber}, ${index})">
+                        <span class="todo-text">${task.text}</span>
+                        <button class="delete-btn" onclick="deleteTask(${dayNumber}, ${index})">Delete</button>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Add task
+        function addTask() {
+            const todoInput = document.getElementById('todoInput');
+            const taskText = todoInput.value.trim();
+            
+            if (!taskText || !currentSelectedDay) return;
+            
+            if (!tasks[currentSelectedDay]) {
+                tasks[currentSelectedDay] = [];
+            }
+            
+            tasks[currentSelectedDay].push({
+                text: taskText,
+                completed: false
+            });
+            
+            todoInput.value = '';
+            loadTasksForDay(currentSelectedDay);
+            updateStats();
+        }
+        
+        // Toggle task completion
+        function toggleTask(dayNumber, taskIndex) {
+            tasks[dayNumber][taskIndex].completed = !tasks[dayNumber][taskIndex].completed;
+            loadTasksForDay(dayNumber);
+            updateStats();
+        }
+        
+        // Delete task
+        function deleteTask(dayNumber, taskIndex) {
+            tasks[dayNumber].splice(taskIndex, 1);
+            loadTasksForDay(dayNumber);
+            updateStats();
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const cycleProgress = document.getElementById('cycleProgress');
+            const dayTasksEl = document.getElementById('dayTasks');
+            const completedTasksEl = document.getElementById('completedTasks');
+            
+            if (currentSelectedDay) {
+                const dayTasks = tasks[currentSelectedDay] || [];
+                const completed = dayTasks.filter(task => task.completed).length;
+                
+                cycleProgress.textContent = `Cycle Progress: Day ${currentSelectedDay} of 21`;
+                dayTasksEl.textContent = `Today: ${dayTasks.length} tasks`;
+                completedTasksEl.textContent = `Completed: ${completed}`;
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('addBtn').addEventListener('click', addTask);
+        document.getElementById('todoInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+        
+        // Initialize the app
+        initializeDayGrid();
+    </script>
+</body>
+</html>
